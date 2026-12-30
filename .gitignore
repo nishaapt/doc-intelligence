@@ -2,3 +2,5 @@ venv/
 *.pdf
 .env
 __pycache__/
+qdrant_data/
+qdrant_data/
