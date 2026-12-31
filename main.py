@@ -1,6 +1,7 @@
 ﻿import os
 import pymupdf
 from dotenv import load_dotenv
+from extract import extract
 from fastapi import FastAPI, HTTPException, UploadFile
 from langchain.chat_models import init_chat_model
 from langchain_huggingface import HuggingFaceEmbeddings
@@ -26,10 +27,7 @@ def get_store():
 
 @app.post("/upload")
 def upload(file: UploadFile):
-    if not file.filename.lower().endswith(".pdf"):
-        raise HTTPException(400, "Please upload a PDF")
-    doc = pymupdf.open(stream=file.file.read(), filetype="pdf")
-    texts = [page.get_text() for page in doc]
+    texts = extract(file.filename, file.file.read())
     pages = [{"page": n} for n in range(1, len(texts) + 1)]
     splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=150)
     chunks = splitter.create_documents(texts, metadatas=pages)
@@ -76,3 +74,4 @@ def summarize():
         "Summarize this document in simple words. Give a short overview, "
         "then the main points with page numbers.\n\n" + text[:200000])
     return {"summary": answer.text}
+
