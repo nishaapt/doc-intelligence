@@ -1,0 +1,58 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Document AI</title>
+<style>
+  body { font-family: sans-serif; max-width: 700px; margin: 40px auto; padding: 0 16px; }
+  section { border: 2px solid #333; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  input[type=text] { width: 75%; padding: 8px; }
+  button { padding: 8px 16px; }
+  #answer { white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>Document AI</h1>
+<section>
+  <h3>1. Upload a PDF</h3>
+  <input type="file" id="file" accept=".pdf">
+  <button onclick="upload()">Upload</button>
+  <p id="status"></p>
+</section>
+<section>
+  <h3>2. Ask a question</h3>
+  <input type="text" id="question" placeholder="What is type conversion?">
+  <button onclick="ask()">Ask</button>
+  <p id="answer"></p>
+</section>
+<script>
+const el = id => document.getElementById(id);
+
+async function call(url, options, output, format) {
+  output.textContent = "Please wait...";
+  try {
+    const res = await fetch(url, options);
+    const data = await res.json();
+    output.textContent = res.ok ? format(data) : data.detail;
+  } catch (e) {
+    output.textContent = "Something went wrong. Check the terminal.";
+  }
+}
+
+function upload() {
+  if (!el("file").files[0]) return;
+  const form = new FormData();
+  form.append("file", el("file").files[0]);
+  call("/upload", { method: "POST", body: form }, el("status"),
+       d => "Ready: " + d.file + " (" + d.pages + " pages)");
+}
+
+function ask() {
+  const q = el("question").value.trim();
+  if (!q) return;
+  call("/ask?question=" + encodeURIComponent(q), {}, el("answer"),
+       d => d.answer + "\n\nPages searched: " + d.pages_searched.join(", "));
+}
+</script>
+</body>
+</html>
