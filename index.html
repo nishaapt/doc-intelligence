@@ -25,6 +25,11 @@
   <button onclick="ask()">Ask</button>
   <p id="answer"></p>
 </section>
+<section>
+  <h3>3. Summarize</h3>
+  <button onclick="summarize()">Summarize</button>
+  <p id="summary" style="white-space: pre-wrap;"></p>
+</section>
 <script>
 const el = id => document.getElementById(id);
 
@@ -53,6 +58,10 @@ function ask() {
   call("/ask?question=" + encodeURIComponent(q), {}, el("answer"),
        d => d.answer + "\n\nPages searched: " + d.pages_searched.join(", "));
 }
+function summarize() {
+  call("/summarize", {}, el("summary"), d => d.summary);
+}
 </script>
 </body>
 </html>
+

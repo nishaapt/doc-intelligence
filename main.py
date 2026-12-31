@@ -60,3 +60,19 @@ from fastapi.responses import FileResponse
 def home():
     return FileResponse("index.html")
 
+
+@app.get("/summarize")
+def summarize():
+    if not client.collection_exists("docs"):
+        raise HTTPException(400, "Upload a PDF first")
+    points = client.scroll("docs", limit=10000)[0]
+    if not points:
+        raise HTTPException(400, "Upload a PDF first")
+    points.sort(key=lambda p: p.payload["metadata"]["page"])
+    text = "\n".join(
+        f"[page {p.payload['metadata']['page']}] {p.payload['page_content']}"
+        for p in points)
+    answer = llm.invoke(
+        "Summarize this document in simple words. Give a short overview, "
+        "then the main points with page numbers.\n\n" + text[:200000])
+    return {"summary": answer.text}
